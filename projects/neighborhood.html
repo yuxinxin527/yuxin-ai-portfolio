@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>邻里 — 城市问答站 Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="project.css" />
+</head>
+<body>
+  <div class="shell">
+    <nav class="topbar"><a href="../index.html#work">← BACK TO PORTFOLIO</a><span class="meta">03 / 03 · LOCAL AI DEMO</span></nav>
+    <main class="page">
+      <div class="kicker">03 / NEIGHBORHOOD · CIVIC AI SEARCH</div>
+      <h1>让城市问题，<br /><em>得到有人情味的答案</em></h1>
+      <p class="lede">邻里把地点、时间、出行偏好和居民经验放在一起。你问“附近哪里适合带老人散步”，它会给出带理由、带路线和带不确定性说明的答案。</p>
+      <span class="pill" id="model-badge">FREE MODEL · POLLINATIONS · NO KEY</span>
+      <section class="demo-grid" aria-label="邻里城市问答站">
+        <div class="panel">
+          <div class="panel-head"><span><strong>ASK</strong> / 社区问题</span><span>FORM 03</span></div>
+          <div class="panel-body">
+            <div class="field"><label for="question">你想知道什么？</label><textarea id="question">烟台山附近哪里适合带老人慢慢散步？</textarea></div>
+            <div class="form-row field"><div><label for="area">社区范围</label><select id="area"><option value="yantai">烟台山 / 仓前</option><option value="sanfang">三坊七巷 / 鼓楼</option><option value="taijiang">上下杭 / 台江</option></select></div><div><label for="time">出发时间</label><select id="time"><option value="morning">早上 08:00—10:00</option><option value="afternoon">下午 16:00—18:00</option><option value="night">晚上 19:00 之后</option></select></div></div>
+            <div class="field"><label>我更在意</label><div class="filter-row"><label class="filter"><input type="checkbox" value="quiet" checked /><span>安静</span></label><label class="filter"><input type="checkbox" value="accessible" checked /><span>少台阶</span></label><label class="filter"><input type="checkbox" value="shade" /><span>有树荫</span></label><label class="filter"><input type="checkbox" value="rest" /><span>可休息</span></label></div></div>
+            <div class="button-row"><button id="ask">ASK NEIGHBORHOOD ↗</button><button class="secondary" id="clear">CLEAR</button></div>
+            <p class="hint" id="ask-status">联网时会把问题发送给免费公开模型；答案仍会受本地候选知识库约束。</p>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><span><strong>ANSWER</strong> / Explainable Results</span><span id="answer-state">WAITING</span></div>
+          <div class="panel-body">
+            <div class="output-empty" id="empty"><div><strong>Ask the block.</strong><span>把一个真实的城市小问题交给邻里。</span></div></div>
+            <div class="output-content" id="output">
+              <div class="map" aria-label="推荐点位示意图"><span class="map-point one">A</span><span class="map-point two">B</span><span class="map-point three">C</span></div>
+              <div class="answer-list" id="answers"></div>
+              <div class="note" id="uncertainty"></div>
+              <div class="stat-grid"><div class="stat"><strong id="answer-count">3</strong><span>PLACES FOUND</span></div><div class="stat"><strong id="walk-time">18m</strong><span>BEST WALK</span></div><div class="stat"><strong id="confidence">92%</strong><span>EXPLAINABILITY</span></div></div>
+              <div class="workspace-tools"><button id="compareRoute">COMPARE ROUTES</button><button id="savePlace" class="secondary">SAVE SHORTLIST</button><button id="reportAnswer" class="secondary">REPORT GAP</button></div>
+              <div id="routePanel" style="display:none;margin-top:15px"><div class="route-option is-selected"><input type="radio" name="route" checked><div><h4>轻松线 · 平台更多</h4><p>低台阶、休息点更多，适合第一次带老人走。</p></div><small>18m</small></div><div class="route-option"><input type="radio" name="route"><div><h4>风景线 · 视野更开</h4><p>多经过滨水与建筑细节，步行更长但更有探索感。</p></div><small>26m</small></div></div>
+              <div class="field" style="margin-top:18px"><label for="followup">继续追问</label><div class="form-row"><input id="followup" placeholder="例如：附近哪里方便坐下喝水？" /><button id="followupAsk">ASK FOLLOW-UP ↗</button></div></div>
+              <div class="insight-grid"><div class="insight"><strong>WHY THIS</strong><span id="whyThis">优先匹配你的出行偏好，并给出可折返路线。</span></div><div class="insight"><strong>DATA LIMIT</strong><span>示例知识库不含实时人流、施工和营业状态。</span></div><div class="insight"><strong>FEEDBACK LOOP</strong><span id="feedbackState">告诉邻里哪里需要补充。</span></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="footer-nav"><span>NEIGHBORHOOD / CIVIC PROTOTYPES</span><span><em>03</em> / 03</span></footer>
+  </div>
+  <script src="ai-client.js?v=2"></script>
+  <script>
+    const $ = id => document.getElementById(id);
+    const knowledge = {
+      yantai: [
+        {name:'烟台山公园 · 北坡缓坡线',reason:'坡度相对温和，沿线有连续树荫和 3 个可以停下来的平台；早上人流较少。',meta:'步行 12 分钟 · 低台阶 · 安静'},
+        {name:'乐群路 · 老洋房街角',reason:'适合把散步拆成小段，沿途有门廊和临街座椅；如果老人不想走太远，可以随时折返。',meta:'步行 8 分钟 · 休息点 · 有树荫'},
+        {name:'烟台山游客服务站',reason:'作为路线起点更稳妥，附近有卫生间、饮水与工作人员；可先确认当天人流再决定是否继续。',meta:'步行 5 分钟 · 配套完整 · 可问路'}
+      ],
+      sanfang: [
+        {name:'衣锦坊 · 西湖边慢行段',reason:'路面连续、沿湖视野开阔，适合把步行速度放慢；傍晚光线柔和。',meta:'步行 10 分钟 · 少台阶 · 有座椅'},
+        {name:'光禄坊 · 安静支巷',reason:'避开主街人流后更安静，适合边走边聊；建议先在入口确认临时施工情况。',meta:'步行 7 分钟 · 安静 · 可折返'},
+        {name:'三坊七巷游客中心',reason:'信息和休息配套完整，适合作为会合点；高峰期可能需要多预留 10 分钟。',meta:'步行 4 分钟 · 配套完整 · 有工作人员'}
+      ],
+      taijiang: [
+        {name:'上下杭 · 隆平路滨水段',reason:'滨水步道视线开阔，沿路有可停留的小广场；晚饭前后散步氛围最好。',meta:'步行 14 分钟 · 少台阶 · 开阔'},
+        {name:'下杭路 · 历史建筑段',reason:'适合短距离慢走与看建筑细节，但部分路段较窄，建议避开人流高峰。',meta:'步行 9 分钟 · 文化点位 · 需避峰'},
+        {name:'上下杭游客服务点',reason:'可以先获取最新活动与路况信息，再选择滨水或街巷路线。',meta:'步行 6 分钟 · 可问路 · 配套'}
+      ]
+    };
+    async function ask() {
+      const area = $('area').value; const time = $('time').value; const q = $('question').value.trim() || '附近哪里值得去？';
+      const filters = [...document.querySelectorAll('.filter input:checked')].map(x=>x.value);
+      const places = knowledge[area];
+      let generated = null;
+      let aiError = '';
+      $('empty').style.display='none'; $('output').classList.add('active'); $('answer-state').textContent='ANSWERED · LOCAL';
+      $('answers').innerHTML = places.map((p,i)=>`<article class="answer-card"><h3>${String.fromCharCode(65+i)} · ${p.name}</h3><p>${p.reason}</p><div class="answer-meta"><span>${p.meta}</span><span>${filters.length ? `匹配：${filters.join(' / ')}` : '综合推荐'}</span></div></article>`).join('');
+      $('uncertainty').textContent = `针对“${q}”，邻里优先匹配了${filters.length ? filters.join('、') : '整体体验'}。${time === 'night' ? '晚上建议先确认照明和店铺营业情况，示例答案不替代实时安全信息。' : '示例知识库没有实时人流数据，出发前仍建议确认天气、施工和开放时间。'}`;
+      $('walk-time').textContent = time === 'night' ? '22m' : time === 'afternoon' ? '16m' : '18m';
+      try {
+        const ai = await window.freeModel.generate('你是谨慎的城市生活问答助手。只返回 JSON，不要 Markdown。只能基于提供的候选地点回答，不得编造实时营业、天气、交通或安全信息。字段必须为 answers（数组，每项含 name、reason、meta）、uncertainty、walkTime。用户问题：' + q + '\n社区：' + area + '\n时间：' + time + '\n偏好：' + (filters.join('、') || '综合') + '\n候选知识库：' + JSON.stringify(places) + '\n请重新排序并用更贴近问题的语言解释推荐理由，返回 JSON。');
+        generated = ai.json;
+        if (generated) $('model-badge').textContent = ai.mode + ' · NO KEY'; else aiError = '模型返回格式无法解析';
+      } catch (error) { aiError = error.name === 'AbortError' ? '请求超时' : error.message; }
+      if (generated && Array.isArray(generated.answers) && generated.answers.length) {
+        $('answers').innerHTML = generated.answers.slice(0, 3).map((p,i)=>'<article class="answer-card"><h3>' + String.fromCharCode(65+i) + ' · ' + (p.name || '') + '</h3><p>' + (p.reason || '') + '</p><div class="answer-meta"><span>' + (p.meta || '') + '</span><span>模型解释</span></div></article>').join('');
+        $('uncertainty').textContent = generated.uncertainty || $('uncertainty').textContent;
+        if (generated.walkTime) $('walk-time').textContent = generated.walkTime;
+         $('answer-state').textContent = 'LIVE · POLLINATIONS';
+      }
+      $('ask-status').textContent = aiError ? '免费模型暂不可用，已使用本地知识库版本。' : '真实模型已返回；答案中的实时信息仍建议出发前确认。';
+      $('confidence').textContent = filters.length >= 2 ? '92%' : filters.length === 1 ? '84%' : '71%';
+      $('whyThis').textContent = `优先匹配${filters.length ? filters.join('、') : '综合体验'}，并保留一个可折返的起点。`;
+    }
+    $('ask').addEventListener('click',ask);
+    $('clear').addEventListener('click',()=>{ $('question').value=''; $('empty').style.display='grid'; $('output').classList.remove('active'); $('answer-state').textContent='WAITING'; $('ask-status').textContent='答案来自本地示例知识库，并标出“为什么推荐”。'; });
+    document.getElementById('compareRoute').addEventListener('click',e=>{ const panel=document.getElementById('routePanel'); const visible=panel.style.display!=='none'; panel.style.display=visible?'none':'block'; e.currentTarget.classList.toggle('tool-active',!visible); $('ask-status').textContent=visible?'路线对比已收起。':'已展开两条路线：可以按体力和时间做选择。'; });
+    document.querySelectorAll('.route-option').forEach(option=>option.addEventListener('click',()=>{document.querySelectorAll('.route-option').forEach(x=>x.classList.remove('is-selected')); option.classList.add('is-selected'); $('walk-time').textContent=option.querySelector('small').textContent; $('ask-status').textContent='已切换路线，推荐理由会随路线选择保留。';}));
+    document.getElementById('savePlace').addEventListener('click',e=>{ const saved=JSON.parse(localStorage.getItem('cyx-neighborhood-shortlist')||'[]'); const names=[...document.querySelectorAll('.answer-card h3')].map(x=>x.innerText); localStorage.setItem('cyx-neighborhood-shortlist',JSON.stringify([...new Set([...saved,...names])])); e.currentTarget.textContent='SHORTLIST SAVED ✓'; $('feedbackState').textContent=`已保存 ${names.length} 个点位到本机短名单。`; });
+    document.getElementById('reportAnswer').addEventListener('click',()=>{ $('feedbackState').textContent='已记录：需要补充实时开放、施工和无障碍信息。'; $('ask-status').textContent='感谢反馈，下一版会优先补充这一类信息。'; });
+    document.getElementById('followupAsk').addEventListener('click',()=>{ const q=$('followup').value.trim(); if(!q){$('ask-status').textContent='先写下你的追问，再发送。';return;} $('question').value=q; $('ask-status').textContent='已把追问带回主问题，点击 ASK NEIGHBORHOOD 生成新一轮答案。'; $('followup').value=''; });
+  </script>
+</body>
+</html>

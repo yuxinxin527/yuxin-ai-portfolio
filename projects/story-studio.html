@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Story — 短内容共创器 Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="project.css" />
+</head>
+<body>
+  <div class="shell">
+    <nav class="topbar"><a href="../index.html#work">← BACK TO PORTFOLIO</a><span class="meta">02 / 03 · LOCAL AI DEMO</span></nav>
+    <main class="page">
+      <div class="kicker">02 / STORY · SHORT CONTENT CO-CREATOR</div>
+      <h1>把灵感推进到<br /><em>今天就能拍</em></h1>
+      <p class="lede">Story 把“想做什么”拆成可以直接执行的内容卡片：开场钩子、分镜、口播和互动 CTA。它不是替你决定，而是先给你一个可以改的第一版。</p>
+      <span class="pill" id="model-badge">FREE MODEL · POLLINATIONS · NO KEY</span>
+      <section class="demo-grid" aria-label="Story 短内容创作台">
+        <div class="panel">
+          <div class="panel-head"><span><strong>INPUT</strong> / 创作简报</span><span>FORM 02</span></div>
+          <div class="panel-body">
+            <div class="field"><label for="idea">你的灵感</label><textarea id="idea">第一次去福州烟台山，想拍一条给年轻人的城市散步短视频</textarea></div>
+            <div class="form-row field"><div><label for="channel">发布渠道</label><select id="channel"><option value="douyin">抖音 / 小红书短视频</option><option value="bilibili">B 站 Vlog</option><option value="wechat">朋友圈 / 视频号</option></select></div><div><label for="tone">叙事气质</label><select id="tone"><option value="warm">松弛、有画面</option><option value="sharp">利落、有观点</option><option value="curious">好奇、像朋友分享</option></select></div></div>
+            <div class="field"><label for="audience">想对谁说</label><input id="audience" value="周末想短途出行的大学生与初入职场年轻人" /></div>
+            <div class="button-row"><button id="generate">GENERATE STORY ↗</button><button class="secondary" id="angle">CHANGE ANGLE</button><span class="copy-status" id="status"></span></div>
+            <p class="hint">联网时会把创作简报发送给免费公开模型；不可用时自动使用本地版本。</p>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><span><strong>OUTPUT</strong> / Storyboard</span><span id="run-state">WAITING</span></div>
+          <div class="panel-body">
+            <div class="output-empty" id="empty"><div><strong>Give it a spark.</strong><span>输入一条灵感，生成一份可以开拍的短内容脚本。</span></div></div>
+            <div class="output-content" id="output">
+              <div class="script-layout">
+                <div>
+                  <div class="script-block"><span class="script-label">HOOK / 00—03s</span><h3 id="hook">—</h3><p id="hook-note">—</p></div>
+                  <div class="script-block"><span class="script-label">VOICEOVER / 口播</span><p id="voice">—</p><div class="button-row"><button class="secondary" id="copyVoice">COPY VOICEOVER</button></div></div>
+                </div>
+                <div>
+                  <div class="script-block"><span class="script-label">SHOT LIST / 分镜</span><div class="shots" id="shots"></div></div>
+                  <div class="script-block"><span class="script-label">CAPTION / 文案</span><p id="caption">—</p></div>
+                  <div class="script-block"><span class="script-label">CTA / 互动</span><p id="cta">—</p></div>
+                </div>
+              </div>
+              <div class="note" id="story-note"></div>
+              <div class="stat-grid"><div class="stat"><strong id="word-count">86</strong><span>WORDS TO RECORD</span></div><div class="stat"><strong id="shot-count">4</strong><span>SHOT CARDS</span></div><div class="stat"><strong id="fit-score">78</strong><span>FORMAT FIT / 100</span></div></div>
+              <div class="workspace-tools"><button id="editStory">EDIT SCRIPT</button><button id="saveStory" class="secondary">SAVE VERSION</button><button id="exportStory" class="secondary">EXPORT SCRIPT</button><button id="remixStory" class="secondary">REMIX HOOK</button></div>
+              <p class="edit-hint" id="storyEditHint">生成后可以编辑标题、口播和 CTA，再保存成一个版本。</p>
+              <div class="version-row"><span>VERSION</span><select id="storyVersion"><option>v1 · First cut</option></select><span id="versionStatus">未保存</span></div>
+              <div class="insight-grid"><div class="insight"><strong>AUDIENCE SIGNAL</strong><span id="audienceSignal">让观众在 3 秒内知道“这和我有关”。</span></div><div class="insight"><strong>RETENTION MOVE</strong><span>用一个可视化细节替代抽象形容词。</span></div><div class="insight"><strong>CTA QUALITY</strong><span id="ctaQuality">问题具体、容易回答，适合评论区继续聊。</span></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="footer-nav"><span>STORY / CREATIVE TOOLS</span><span><em>02</em> / 03</span></footer>
+  </div>
+  <script src="ai-client.js?v=2"></script>
+  <script>
+    const $ = id => document.getElementById(id);
+    const angles = ['把它拍成一条“第一次来的人也不会迷路”的城市散步指南','把它拍成一封写给周末的城市情书','把它拍成一条只给懂得慢下来的人看的片子'];
+    let angleIndex = 0;
+    async function generateStory() {
+      const idea = $('idea').value.trim() || '一段值得被分享的生活灵感';
+      const audience = $('audience').value.trim() || '正在寻找灵感的人';
+      const tone = $('tone').value;
+      const angle = angles[angleIndex];
+      const toneText = tone === 'sharp' ? '利落地说：' : tone === 'curious' ? '像和朋友聊天一样：' : '轻轻地说：';
+      let generated = null;
+      let aiError = '';
+      $('empty').style.display='none'; $('output').classList.add('active'); $('run-state').textContent='GENERATED · LOCAL';
+      $('hook').textContent = angle;
+      $('hook-note').textContent = `给 ${audience} 的第一句，让人立刻知道这条内容和自己有关。`;
+      $('voice').textContent = `${toneText}“${idea}。如果你只有半天时间，不妨从这里开始。沿着一条有树影的路慢慢走，先看一眼老建筑的窗，再在转角处停下来。城市真正好玩的地方，往往不在攻略的前三行，而在你愿意多走的那五分钟。”`;
+      const place = idea.includes('烟台山') ? '烟台山老建筑的门牌与树影' : '第一个能让人停下来的细节';
+      $('shots').innerHTML = [['00—03s','正面出镜 + 一句钩子'],['03—08s',`环境特写：${place}`],['08—15s','边走边说，展示一处“意外发现”'],['15—20s','回到人物，留下一个可参与的问题']].map(s=>`<div class="shot"><time>${s[0]}</time><span>${s[1]}</span></div>`).join('');
+      $('caption').textContent = `${idea}｜把周末还给一段不赶时间的路。收藏这条，下一次出发就从这里开始。`;
+      $('cta').textContent = '你最近一次“多走五分钟”的地方在哪里？留言告诉我。';
+      $('story-note').textContent = `结构提示：开场 3 秒先给结论，中段用一个具体细节建立真实感，结尾把“观看”变成一个容易回答的问题。当前视角：${angle}。`;
+      $('word-count').textContent = tone === 'sharp' ? '74' : tone === 'curious' ? '92' : '86';
+      try {
+        const ai = await window.freeModel.generate('你是短内容策划。只返回 JSON，不要 Markdown。字段必须有 hook、hookNote、voice、shots（数组，每项包含 time 和 text）、caption、cta、note、wordCount。内容自然、具体、适合中文短视频。请把下面创作简报变成一条可拍短视频：\n灵感：' + idea + '\n受众：' + audience + '\n渠道：' + $('channel').value + '\n叙事气质：' + tone + '\n当前角度：' + angle);
+        generated = ai.json;
+        if (generated) $('model-badge').textContent = ai.mode + ' · NO KEY'; else aiError = '模型返回格式无法解析';
+      } catch (error) { aiError = error.name === 'AbortError' ? '请求超时' : error.message; }
+      if (generated && generated.hook && Array.isArray(generated.shots)) {
+        $('hook').textContent = generated.hook;
+        $('hook-note').textContent = generated.hookNote || '';
+        $('voice').textContent = generated.voice || '';
+        $('shots').innerHTML = generated.shots.map(s=>'<div class="shot"><time>' + (s.time || '') + '</time><span>' + (s.text || '') + '</span></div>').join('');
+        $('caption').textContent = generated.caption || '';
+        $('cta').textContent = generated.cta || '';
+        $('story-note').textContent = generated.note || '';
+        $('word-count').textContent = generated.wordCount || $('word-count').textContent;
+         $('run-state').textContent = 'LIVE · POLLINATIONS';
+      }
+      $('fit-score').textContent = $('channel').value === 'bilibili' ? '86' : $('channel').value === 'wechat' ? '70' : '82';
+      $('audienceSignal').textContent = `当前受众：${audience}。开场先给结论，再补充场景。`;
+      $('status').textContent = aiError ? '免费模型暂不可用，已使用本地版本。' : '真实模型已返回，可继续编辑和复制口播。';
+    }
+    $('generate').addEventListener('click',generateStory);
+    $('angle').addEventListener('click',()=>{ angleIndex=(angleIndex+1)%angles.length; $('status').textContent='已切换叙事角度，点击 Generate 生成。'; });
+    $('copyVoice').addEventListener('click',async()=>{ try { await navigator.clipboard.writeText($('voice').textContent); $('status').textContent='口播已复制 ✓'; } catch { $('status').textContent='浏览器未授权剪贴板，请手动复制。'; } });
+    const editableStory = ['hook','voice','caption','cta'];
+    $('editStory').addEventListener('click', e=>{ const on=e.currentTarget.classList.toggle('tool-active'); editableStory.forEach(id=>$(id).contentEditable=on); $('storyEditHint').textContent=on?'编辑模式已开启：直接修改内容，修改不会自动调用模型。':'编辑模式已关闭：当前改动已保留。'; $('status').textContent=on?'可以直接编辑脚本。':'编辑已完成。'; });
+    $('remixStory').addEventListener('click',()=>{ angleIndex=(angleIndex+1)%angles.length; $('hook').textContent=angles[angleIndex]; $('story-note').textContent=`已切换到新角度：${angles[angleIndex]}。建议重新检查第一镜是否支撑这个承诺。`; $('status').textContent='Hook 已 Remix；其余内容保持不变。'; });
+    $('saveStory').addEventListener('click',()=>{ const data=editableStory.reduce((o,id)=>(o[id]=$(id).innerText,o),{shots:$('shots').innerText}); const key='cyx-story-'+Date.now(); localStorage.setItem(key,JSON.stringify(data)); const option=document.createElement('option'); option.textContent=`v${$('storyVersion').options.length+1} · ${new Date().toLocaleTimeString()}`; $('storyVersion').append(option); $('storyVersion').value=option.value; $('versionStatus').textContent='已保存到本机'; $('status').textContent='版本已保存 ✓'; });
+    $('exportStory').addEventListener('click',()=>{ const text=`${$('hook').innerText}\n\n口播：${$('voice').innerText}\n\n文案：${$('caption').innerText}\n\nCTA：${$('cta').innerText}\n\n分镜：\n${$('shots').innerText}`; const blob=new Blob([text],{type:'text/plain;charset=utf-8'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='story-script.txt'; a.click(); URL.revokeObjectURL(a.href); $('status').textContent='脚本已导出 ✓'; });
+  </script>
+</body>
+</html>

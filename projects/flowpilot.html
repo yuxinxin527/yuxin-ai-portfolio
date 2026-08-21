@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FlowPilot — 工作流智能体 Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="project.css" />
+</head>
+<body>
+  <div class="shell">
+    <nav class="topbar"><a href="../index.html#work">← BACK TO PORTFOLIO</a><span class="meta">01 / 03 · LOCAL AI DEMO</span></nav>
+    <main class="page">
+      <div class="kicker">01 / FLOWPILOT · AGENT WORKFLOW</div>
+      <h1>把一句模糊需求，<br /><em>拆成下一步</em></h1>
+      <p class="lede">这是一个可运行的本地 Demo：输入你的产品需求，FlowPilot 会根据目标生成一条“研究 → 定义 → 评审 → 交付”的工作流。点击每个步骤即可模拟人工确认和推进。</p>
+      <span class="pill" id="model-badge">FREE MODEL · POLLINATIONS · NO KEY</span>
+      <section class="demo-grid" aria-label="FlowPilot 工作台">
+        <div class="panel">
+          <div class="panel-head"><span><strong>INPUT</strong> / 任务描述</span><span>FORM 01</span></div>
+          <div class="panel-body">
+            <div class="field"><label for="need">一句话需求</label><input id="need" value="为校园用户设计一个 AI 学习助手" placeholder="例如：为新用户设计一个 AI onboarding" /></div>
+            <div class="field"><label for="context">补充背景</label><textarea id="context" placeholder="用户是谁？现在遇到什么阻力？希望在什么时候验证？">目标用户是备考四六级的大学生，希望减少整理资料和制定计划的时间。</textarea></div>
+            <div class="form-row field"><div><label for="deliverable">输出类型</label><select id="deliverable"><option value="prd">PRD 骨架</option><option value="research">用户研究计划</option><option value="review">评审清单</option></select></div><div><label for="mode">协作模式</label><select id="mode"><option>产品经理 + Agent</option><option>研究员 + Agent</option><option>设计师 + Agent</option></select></div></div>
+            <div class="button-row"><button id="generate">GENERATE WORKFLOW ↗</button><button class="secondary" id="sample">TRY ANOTHER SAMPLE</button></div>
+            <p class="hint" id="input-status">联网时会把输入发送给免费公开模型；不可用时自动切换本地演示。</p>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><span><strong>OUTPUT</strong> / Agent Plan</span><span id="run-id">WAITING</span></div>
+          <div class="panel-body">
+            <div class="output-empty" id="empty"><div><strong>Ready when you are.</strong><span>写下一句需求，开始运行你的第一条工作流。</span></div></div>
+            <div class="output-content" id="output">
+              <h2 class="output-title" id="output-title">—</h2>
+              <div class="progress"><span id="progress-label">0 / 5 STEPS CONFIRMED</span><div class="progress-track"><span id="progress-bar"></span></div></div>
+              <div class="step-list" id="steps"></div>
+              <div class="note" id="agent-note"></div>
+              <div class="stat-grid"><div class="stat"><strong id="stat-time">12m</strong><span>EST. FIRST DRAFT</span></div><div class="stat"><strong id="stat-risk">3</strong><span>OPEN QUESTIONS</span></div><div class="stat"><strong>1</strong><span>HUMAN CHECKPOINT</span></div></div>
+              <div class="workspace-tools" aria-label="工作流操作"><button id="focusStep">FOCUS NEXT STEP</button><button id="toggleEdit" class="secondary">EDIT PLAN</button><button id="savePlan" class="secondary">SAVE VERSION</button><button id="exportPlan" class="secondary">EXPORT .TXT</button></div>
+              <p class="edit-hint" id="editHint">点击步骤可确认；开启编辑后，可直接修改步骤标题和说明。</p>
+              <div class="activity-log" id="activityLog" aria-live="polite"></div>
+              <div class="insight-grid"><div class="insight"><strong>AGENT MEMORY</strong><span id="memoryText">记住你的需求、背景与已确认决策。</span></div><div class="insight"><strong>HUMAN GATE</strong><span>第 04 步前保留人工确认，避免自动化越界。</span></div><div class="insight"><strong>NEXT SIGNAL</strong><span id="nextSignal">先补一条真实用户证据。</span></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="footer-nav"><span>FLOWPILOT / PRODUCT SYSTEMS</span><span><em>01</em> / 03</span></footer>
+  </div>
+  <script src="ai-client.js?v=2"></script>
+  <script>
+    const samples = [
+      {need:'为校园用户设计一个 AI 学习助手', context:'目标用户是备考四六级的大学生，希望减少整理资料和制定计划的时间。'},
+      {need:'帮助社区老人找到附近的医疗服务', context:'用户不熟悉复杂的地图应用，家属希望看到可信的服务信息。'},
+      {need:'让内容团队更快完成一条短视频', context:'团队已经有素材，但在选题、脚本和审核之间反复沟通。'}
+    ];
+    const $ = id => document.getElementById(id);
+    let sampleIndex = 0;
+    const templates = {
+      prd: [
+        ['01','理解问题','把用户、场景和成功标准写成一页问题简报。','输入材料 → 问题简报'],
+        ['02','找出证据','从已有访谈、反馈和竞品中整理 3 条关键证据。','证据卡片 → 优先级'],
+        ['03','定义方案','将核心能力拆成最小可用流程，明确 Agent 的边界。','方案草图 → MVP'],
+        ['04','准备评审','生成评审问题：价值、可行性、风险与可观测指标。','评审清单 → 人工确认'],
+        ['05','交付下一步','输出 PRD 骨架和 48 小时内可以完成的行动列表。','PRD 骨架 → 交付']
+      ],
+      research: [
+        ['01','明确假设','把需求改写成可被访谈和观察验证的 3 个假设。','假设卡 → 研究目标'],
+        ['02','招募用户','按使用频率、动机和阻力筛选一组代表性用户。','筛选表 → 访谈名单'],
+        ['03','设计提纲','生成不带诱导的访谈问题与现场观察任务。','提纲 → 访谈脚本'],
+        ['04','归纳洞察','把原始反馈聚类为行为、需求和机会点。','编码表 → 洞察'],
+        ['05','形成建议','将证据映射到产品决策，并标出需要人工确认的判断。','研究结论 → 建议']
+      ],
+      review: [
+        ['01','还原目标','检查每个功能是否服务于同一个用户结果。','目标 → 价值链'],
+        ['02','检查体验','模拟首次使用、异常路径和恢复路径。','体验走查 → 卡点'],
+        ['03','校验 AI','确认输入、输出、引用和人工接管边界。','AI 检查 → 风险'],
+        ['04','准备数据','列出埋点、日志和反馈闭环，保证上线后可观测。','指标表 → 仪表盘'],
+        ['05','通过交付','生成评审结论、待办清单和发布前最后检查项。','结论 → 发布']
+      ]
+    };
+    async function buildWorkflow() {
+      const need = $('need').value.trim() || '一个待澄清的产品需求';
+      const context = $('context').value.trim();
+      const kind = $('deliverable').value;
+      let items = templates[kind];
+      let usingAI = false;
+      let aiError = '';
+      if (false) {
+        const ai = await window.CYXAI.generate({
+          system: '你是资深 AI 产品经理。请只返回 JSON 数组，不要 Markdown。数组必须包含 5 个对象，每个对象字段为 no（01-05）、title、description、output。内容要具体、可执行，并体现人机协作和人工确认。',
+          prompt: '请为以下需求生成 ' + (kind === 'prd' ? 'PRD 工作流' : kind === 'research' ? '用户研究工作流' : '产品评审工作流') + '：\n需求：' + need + '\n背景：' + (context || '暂无补充背景') + '\nJSON 数组格式示例：[{\"no\":\"01\",\"title\":\"理解问题\",\"description\":\"...\",\"output\":\"...\"}]',
+          temperature: 0.35
+        });
+        if (ai.ok) {
+          try {
+            const parsed = window.CYXAI.parseJSON(ai.text);
+            if (Array.isArray(parsed) && parsed.length >= 3) { items = parsed.slice(0, 5).map((x, index) => [String(x.no || String(index + 1).padStart(2, '0')), x.title || '下一步', x.description || '补充该步骤的执行说明。', x.output || '形成可交付结果']); usingAI = true; }
+          } catch (error) { aiError = error.message; }
+        } else aiError = ai.error;
+      }
+      $('empty').style.display = 'none'; $('output').classList.add('active'); $('run-id').textContent = 'RUNNING · LOCAL';
+      $('output-title').innerHTML = `${need} <em>/ ${kind === 'prd' ? 'PRD PATH' : kind === 'research' ? 'RESEARCH PATH' : 'REVIEW PATH'}</em>`;
+      $('steps').innerHTML = items.map(item => `<div class="step" tabindex="0" data-step="${item[0]}"><span class="step-no">${item[0]}</span><div><h3>${item[1]}</h3><p>${item[2]} <span style="color:var(--pink)">${item[3]}</span></p></div><span class="step-status">CONFIRM</span></div>`).join('');
+      $('agent-note').textContent = context ? `Agent 已读取背景：“${context}”——建议先在第 02 步补充一条真实用户证据，再进入方案评审。` : 'Agent 建议：先补充一条真实用户证据，再进入方案评审。';
+      $('stat-time').textContent = kind === 'research' ? '18m' : kind === 'review' ? '9m' : '12m';
+      $('stat-risk').textContent = context ? '2' : '3';
+      $('input-status').textContent = usingAI ? 'Gemini 已生成工作流（' + window.CYXAI.getModel() + '）。点击右侧步骤，模拟人机协作推进。' : '本地工作流已生成。点击右侧步骤，模拟人机协作推进。' + (aiError ? '（Gemini 暂时不可用：' + aiError + '）' : '');
+      document.querySelectorAll('.step').forEach(step => { step.addEventListener('click', () => confirmStep(step)); step.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); confirmStep(step); } }); });
+    }
+    function confirmStep(step) { step.classList.toggle('done'); step.querySelector('.step-status').textContent = step.classList.contains('done') ? 'CONFIRMED ✓' : 'CONFIRM'; const count = document.querySelectorAll('.step.done').length; $('progress-label').textContent = `${count} / 5 STEPS CONFIRMED`; $('progress-bar').style.width = `${count * 20}%`; $('run-id').textContent = count === 5 ? 'COMPLETE · LOCAL' : 'RUNNING · LOCAL'; }
+    $('generate').addEventListener('click', buildWorkflow);
+    $('sample').addEventListener('click', () => { sampleIndex=(sampleIndex+1)%samples.length; $('need').value=samples[sampleIndex].need; $('context').value=samples[sampleIndex].context; $('input-status').textContent='已换一条示例需求，点击 Generate 运行。'; });
+  </script>
+  <script>
+    (() => {
+      const button = document.getElementById('generate');
+      const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+      button.addEventListener('click', async event => {
+        event.preventDefault(); event.stopImmediatePropagation(); button.disabled = true;
+        const status = document.getElementById('input-status'); status.textContent = '正在请求免费模型…';
+        const need = document.getElementById('need').value.trim() || '一个待澄清的产品需求';
+        const context = document.getElementById('context').value.trim();
+        const kind = document.getElementById('deliverable').value;
+        const fallback = { prd:[['01','理解问题','把用户、场景和成功标准写成一页问题简报。','输入材料 → 问题简报'],['02','找出证据','从已有访谈、反馈和竞品中整理 3 条关键证据。','证据卡片 → 优先级'],['03','定义方案','将核心能力拆成最小可用流程，明确 Agent 的边界。','方案草图 → MVP'],['04','准备评审','生成评审问题：价值、可行性、风险与可观测指标。','评审清单 → 人工确认'],['05','交付下一步','输出 PRD 骨架和 48 小时内可以完成的行动列表。','PRD 骨架 → 交付']] };
+        let items = templates[kind] || fallback.prd, live = false, errorText = '';
+        try {
+          const result = await window.freeModel.generate(`你是资深 AI 产品经理。请为以下需求生成一个中文产品工作流。只返回 JSON 数组，不要 Markdown，恰好 5 个对象，字段为 no、title、description、output。要体现人机协作与人工确认。需求：${need}。背景：${context || '暂无补充背景'}。`);
+          if (Array.isArray(result.json) && result.json.length >= 3) { items = result.json.slice(0,5).map((x,i)=>[String(x.no || String(i+1).padStart(2,'0')),x.title||'下一步',x.description||'补充执行说明。',x.output||'形成可交付结果']); live = true; document.getElementById('model-badge').textContent = result.mode + ' · NO KEY'; }
+          else errorText = '模型返回格式无法解析';
+        } catch (error) { errorText = error.name === 'AbortError' ? '请求超时' : error.message; }
+        document.getElementById('empty').style.display='none'; document.getElementById('output').classList.add('active'); document.getElementById('run-id').textContent=live?'LIVE · POLLINATIONS':'FALLBACK · LOCAL'; document.getElementById('output-title').innerHTML=`${esc(need)} <em>/ LIVE PATH</em>`;
+        document.getElementById('steps').innerHTML=items.map(item=>`<div class="step" tabindex="0"><span class="step-no">${esc(item[0])}</span><div><h3>${esc(item[1])}</h3><p>${esc(item[2])} <span style="color:var(--pink)">${esc(item[3])}</span></p></div><span class="step-status">CONFIRM</span></div>`).join('');
+        document.getElementById('agent-note').textContent=context?`Agent 已读取背景：“${esc(context)}”——建议先补充一条真实用户证据，再进入方案评审。`:'Agent 建议：先补充一条真实用户证据，再进入方案评审。'; document.getElementById('input-status').textContent=live?'真实模型已生成工作流。点击右侧步骤，模拟人机协作推进。':'本地工作流已生成。'+(errorText?'（免费模型暂时不可用：'+errorText+'）':''); button.disabled=false;
+        document.querySelectorAll('.step').forEach(step=>{step.addEventListener('click',()=>{step.classList.toggle('done');step.querySelector('.step-status').textContent=step.classList.contains('done')?'CONFIRMED ✓':'CONFIRM';const count=document.querySelectorAll('.step.done').length;document.getElementById('progress-label').textContent=`${count} / 5 STEPS CONFIRMED`;document.getElementById('progress-bar').style.width=`${count*20}%`;logActivity((step.classList.contains('done')?'确认 ':'撤回 ')+step.querySelector('h3').textContent);document.getElementById('nextSignal').textContent=count===5?'全部确认，可导出交付包。':`下一步：${document.querySelectorAll('.step:not(.done) h3')[0]?.textContent||'继续检查'}`;});});
+        document.getElementById('activityLog').innerHTML=''; logActivity(live?'真实模型已返回一版工作流。':'已载入本地工作流模板。');
+      }, true);
+      function logActivity(message){ const log=document.getElementById('activityLog'); const item=document.createElement('div'); item.className='activity-item'; item.innerHTML='<b>NOW</b><span>'+esc(message)+'</span>'; log.prepend(item); }
+      document.getElementById('focusStep').addEventListener('click',()=>{ const next=document.querySelector('.step:not(.done)'); if(next){next.scrollIntoView({behavior:'smooth',block:'center'}); next.classList.add('tool-active'); setTimeout(()=>next.classList.remove('tool-active'),700); logActivity('聚焦到下一个人工确认点。'); } });
+      document.getElementById('toggleEdit').addEventListener('click',e=>{ const editing=e.currentTarget.classList.toggle('tool-active'); document.querySelectorAll('.step h3,.step p').forEach(el=>el.contentEditable=editing); document.getElementById('editHint').textContent=editing?'编辑模式已开启：可以直接改写标题、说明与交付物。':'编辑模式已关闭：改动保留在当前页面。'; logActivity(editing?'开启计划编辑。':'保存当前计划编辑。'); });
+      document.getElementById('savePlan').addEventListener('click',()=>{ const snapshot=[...document.querySelectorAll('.step')].map((s,i)=>({no:i+1,title:s.querySelector('h3').textContent,description:s.querySelector('p').textContent,done:s.classList.contains('done')})); localStorage.setItem('cyx-flowpilot-plan',JSON.stringify(snapshot)); logActivity('版本已保存到本机浏览器。'); });
+      document.getElementById('exportPlan').addEventListener('click',()=>{ const text=[document.getElementById('output-title').innerText,...[...document.querySelectorAll('.step')].map((s,i)=>`${i+1}. ${s.querySelector('h3').innerText}\n   ${s.querySelector('p').innerText}`)].join('\n'); const blob=new Blob([text],{type:'text/plain;charset=utf-8'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='flowpilot-plan.txt'; a.click(); URL.revokeObjectURL(a.href); logActivity('已导出 .txt 交付包。'); });
+    })();
+  </script>
+</body>
+</html>
