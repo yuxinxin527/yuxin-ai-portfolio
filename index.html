@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="陈宇欣的 AI 产品经理个人网站：AI Agent、内容创作与城市生活产品作品集。" />
+  <title>陈宇欣 — AI 产品经理 / AGI · Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #060507;
+      --ink-2: #100b10;
+      --paper: #f5edf1;
+      --paper-muted: rgba(245,237,241,.62);
+      --pink: #ed3d8c;
+      --pink-2: #ff66a8;
+      --pink-deep: #b81d67;
+      --line: rgba(237,61,140,.34);
+      --hair: rgba(245,237,241,.15);
+      --stage: min(1240px, calc(100vw - 48px));
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--ink); }
+    body { margin: 0; color: var(--paper); background: var(--ink); font-family: Inter, "Noto Sans SC", system-ui, sans-serif; font-weight: 300; line-height: 1.7; overflow-x: hidden; }
+    body::before { content: ""; position: fixed; z-index: 50; inset: 0; pointer-events: none; opacity: .07; mix-blend-mode: screen; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+    .site-shell { width: var(--stage); margin: 0 auto; position: relative; }
+    .site-nav { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; padding: 22px 0 18px; border-bottom: 1px solid var(--hair); background: rgba(6,5,7,.9); backdrop-filter: blur(16px); }
+    .brand { color: var(--pink); font-family: "JetBrains Mono", monospace; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+    .nav-links { display: flex; gap: 26px; color: var(--paper-muted); font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+    .nav-links a { transition: color .2s ease; }
+    .nav-links a:hover, .nav-links a:focus-visible { color: var(--pink-2); }
+    .nav-status { color: var(--paper-muted); font-family: "JetBrains Mono", monospace; font-size: 10px; letter-spacing: .08em; }
+    .nav-status i { display: inline-block; width: 7px; height: 7px; margin-right: 7px; background: var(--pink); border-radius: 50%; animation: blink 2s infinite; }
+    @keyframes blink { 0%,100%{opacity:.4} 50%{opacity:1} }
+    .hero { position: relative; min-height: 740px; display: grid; grid-template-columns: 1.18fr .82fr; align-items: center; gap: 52px; padding: 106px 0 100px; }
+    .hero::after, .section-frame::after { content:""; position:absolute; inset: 18px 0 18px; border: 1px solid var(--hair); pointer-events:none; }
+    .kicker { color: var(--pink); font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: .15em; text-transform: uppercase; }
+    h1, h2, h3, .serif { font-family: "DM Serif Display", "Noto Serif SC", Georgia, serif; font-weight: 400; padding-bottom: .1em; line-height: 1.1; }
+    h1 { margin: 25px 0 22px; font-size: clamp(62px, 8.2vw, 128px); letter-spacing: -.035em; }
+    h1 em, h2 em, h3 em { color: var(--pink); font-style: normal; }
+    .hero-lede { max-width: 580px; margin: 0; color: var(--paper-muted); font-size: 18px; line-height: 1.9; }
+    .hero-lede strong { color: var(--paper); font-weight: 400; }
+    .hero-actions { display:flex; gap: 12px; margin-top: 34px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; min-height: 42px; padding: 0 18px; border: 1px solid var(--pink); color: var(--pink); font-family:"JetBrains Mono", monospace; font-size: 11px; letter-spacing:.08em; text-transform:uppercase; transition: background .2s ease, color .2s ease; }
+    .btn:hover, .btn:focus-visible { background: var(--pink); color: var(--ink); }
+    .btn.ghost { border-color: var(--hair); color: var(--paper-muted); }
+    .btn.ghost:hover, .btn.ghost:focus-visible { border-color:var(--pink); color:var(--pink); background:transparent; }
+    .hero-visual { position: relative; min-height: 480px; display:flex; align-items:center; justify-content:center; }
+    .hero-orbit { position:absolute; width: 420px; height: 420px; border:1px solid var(--line); transform: rotate(18deg); }
+    .hero-orbit::before, .hero-orbit::after { content:""; position:absolute; inset: 34px; border: 1px solid var(--hair); }
+    .hero-orbit::after { inset: 78px; border-color: var(--line); transform: rotate(42deg); }
+    .portrait-card { position:relative; z-index:1; width: 238px; padding: 14px; background: var(--paper); color: var(--ink); border: 1px solid var(--pink); }
+    .portrait-card img { display:block; width:100%; aspect-ratio: 3/4; object-fit:cover; object-position:center top; filter: saturate(.84) contrast(1.05); }
+    .portrait-caption { display:flex; justify-content:space-between; padding-top:10px; font-family:"JetBrains Mono", monospace; font-size:9px; letter-spacing:.08em; text-transform:uppercase; }
+    .hero-stamp { position:absolute; right: 4px; bottom: 34px; width: 110px; height:110px; display:grid; place-items:center; border:1px solid var(--pink); color:var(--pink); font-family:"DM Serif Display", serif; font-size: 26px; transform: rotate(-11deg); }
+    .hero-stamp span { display:block; text-align:center; font-family:"JetBrains Mono", monospace; font-size:8px; line-height:1.4; letter-spacing:.08em; text-transform:uppercase; }
+    .section-frame { position:relative; padding: 122px 0 110px; border-top: 1px solid var(--hair); }
+    .section-head { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; margin-bottom: 54px; }
+    .section-head h2 { max-width: 730px; margin: 12px 0 0; font-size: clamp(42px, 5.6vw, 78px); }
+    .section-index { color: var(--pink); font-family:"JetBrains Mono", monospace; font-size:11px; letter-spacing:.1em; }
+    .intro-grid { display:grid; grid-template-columns: 1.05fr .95fr; gap: 72px; }
+    .intro-copy { font-family:"Noto Serif SC", serif; font-size: 22px; line-height: 1.95; color:var(--paper); }
+    .intro-copy p { margin:0 0 22px; }
+    .intro-copy em { color:var(--pink); font-style:normal; }
+    .skill-list { display:grid; gap: 0; border-top: 1px solid var(--hair); }
+    .skill-row { display:grid; grid-template-columns: 130px 1fr; gap: 20px; padding: 17px 0; border-bottom:1px solid var(--hair); }
+    .skill-row dt { color:var(--pink); font-family:"JetBrains Mono", monospace; font-size:10px; letter-spacing:.08em; text-transform:uppercase; }
+    .skill-row dd { margin:0; color:var(--paper-muted); font-size:14px; }
+    .quote-band { margin-top: 58px; padding: 22px 0 22px 25px; border-left: 2px solid var(--pink); color:var(--paper-muted); font-family:"JetBrains Mono", monospace; font-size:11px; letter-spacing:.06em; }
+    .evidence-cards { display:grid; grid-template-columns: repeat(3, 1fr); gap:17px; }
+    .evidence-card { display:flex; flex-direction:column; min-height:300px; padding:20px; border:1px solid var(--line); background:linear-gradient(145deg,rgba(237,61,140,.08),rgba(16,11,16,.42)); }
+    .evidence-card .evidence-meta { display:flex; justify-content:space-between; color:var(--paper-muted); font-family:"JetBrains Mono",monospace; font-size:9px; letter-spacing:.08em; text-transform:uppercase; }
+    .evidence-card .evidence-number { color:var(--pink); }
+    .evidence-card h3 { margin:32px 0 10px; font-size:30px; }
+    .evidence-card p { margin:0; color:var(--paper-muted); font-size:13px; line-height:1.75; }
+    .evidence-proof { margin-top:18px; padding-top:12px; border-top:1px solid var(--hair); color:var(--paper); font-size:12px; }
+    .evidence-proof strong { color:var(--pink); font-family:"JetBrains Mono",monospace; font-size:9px; letter-spacing:.08em; text-transform:uppercase; }
+    .evidence-links { display:flex; flex-wrap:wrap; gap:8px; margin-top:auto; padding-top:22px; }
+    .evidence-links a { padding:6px 9px; border:1px solid var(--pink); color:var(--pink); font-family:"JetBrains Mono",monospace; font-size:9px; letter-spacing:.06em; text-transform:uppercase; }
+    .evidence-links a:hover { color:var(--ink); background:var(--pink); }
+    .projects { display:grid; grid-template-columns: repeat(3, 1fr); gap: 17px; }
+    .project-card { position:relative; min-height: 455px; display:flex; flex-direction:column; border:1px solid var(--line); background: linear-gradient(150deg, rgba(237,61,140,.08), rgba(16,11,16,.44)); transition: border-color .25s ease, transform .25s ease; cursor:pointer; }
+    .project-card:hover, .project-card:focus-visible { border-color:var(--pink-2); transform: translateY(-5px); }
+    .project-top { display:flex; justify-content:space-between; padding:17px 17px 0; color:var(--paper-muted); font-family:"JetBrains Mono", monospace; font-size:10px; letter-spacing:.08em; text-transform:uppercase; }
+    .project-number { color:var(--pink); }
+    .project-visual { position:relative; height: 198px; margin: 18px; border:1px solid var(--hair); overflow:hidden; background:#0a080b; }
+    .project-visual::after { content:""; position:absolute; inset:0; background:linear-gradient(transparent 49%, rgba(237,61,140,.11) 50%, transparent 51%); background-size:100% 27px; opacity:.55; }
+    .visual-orbit::before { content:""; position:absolute; width:140px; height:140px; border:1px solid var(--pink); border-radius:50%; top:28px; left:50%; transform:translateX(-50%); box-shadow:0 0 0 28px rgba(237,61,140,.08), 0 0 0 56px rgba(237,61,140,.04); }
+    .visual-orbit .node { position:absolute; width:9px; height:9px; background:var(--pink); border-radius:50%; }
+    .visual-orbit .node:nth-child(1){top:29px; left:48px}.visual-orbit .node:nth-child(2){top:134px; right:49px}.visual-orbit .node:nth-child(3){bottom:20px; left:92px}
+    .visual-flow { display:flex; align-items:center; justify-content:center; gap:14px; }
+    .visual-flow span { width:42px; height:42px; border:1px solid var(--pink); display:grid; place-items:center; color:var(--pink); font-family:"JetBrains Mono", monospace; font-size:10px; }
+    .visual-flow i { width:27px; border-top:1px dashed var(--paper-muted); }
+    .visual-map::before { content:""; position:absolute; inset:22px; background: repeating-linear-gradient(26deg, transparent 0 26px, rgba(237,61,140,.35) 27px 28px, transparent 29px 54px), repeating-linear-gradient(-26deg, transparent 0 38px, rgba(245,237,241,.16) 39px 40px, transparent 41px 78px); transform:rotate(-8deg); }
+    .project-body { display:flex; flex:1; flex-direction:column; padding:0 18px 20px; }
+    .project-body h3 { margin: 0 0 10px; font-size: 30px; }
+    .project-body p { margin:0; color:var(--paper-muted); font-size:13px; line-height:1.75; }
+    .project-tags { display:flex; flex-wrap:wrap; gap:7px; margin-top:auto; padding-top: 22px; }
+    .tag { padding: 5px 8px; border:1px solid var(--hair); color:var(--paper-muted); font-family:"JetBrains Mono", monospace; font-size:9px; letter-spacing:.06em; text-transform:uppercase; }
+    .tag.featured { border-color:var(--pink); color:var(--pink); }
+    .concept-note { margin-top:20px; color:var(--paper-muted); font-family:"JetBrains Mono", monospace; font-size:10px; letter-spacing:.08em; }
+    .experience-grid { display:grid; grid-template-columns: 1fr 1.4fr; gap: 82px; }
+    .experience-lead { font-family:"Noto Serif SC", serif; font-size: 25px; line-height:1.7; }
+    .experience-lead em { color:var(--pink); font-style:normal; }
+    .timeline { border-top:1px solid var(--hair); }
+    .timeline-item { display:grid; grid-template-columns: 126px 1fr; gap: 20px; padding:24px 0 26px; border-bottom:1px solid var(--hair); }
+    .timeline-date { color:var(--pink); font-family:"JetBrains Mono", monospace; font-size:10px; letter-spacing:.07em; }
+    .timeline-item h3 { margin:0 0 6px; font-family:"Noto Sans SC", sans-serif; font-size:17px; font-weight:500; line-height:1.4; }
+    .timeline-item p { margin:0; color:var(--paper-muted); font-size:13px; line-height:1.8; }
+    .evidence-grid { display:grid; grid-template-columns: repeat(3,1fr); gap: 34px; }
+    .evidence { border-top:1px solid var(--pink); padding-top:16px; }
+    .evidence .big { display:block; color:var(--pink); font-family:"DM Serif Display", serif; font-size:68px; line-height:1; }
+    .evidence .label { display:block; margin-top:10px; color:var(--paper); font-family:"JetBrains Mono", monospace; font-size:10px; letter-spacing:.08em; text-transform:uppercase; }
+    .evidence p { margin:10px 0 0; color:var(--paper-muted); font-size:13px; }
+    .contact { display:grid; grid-template-columns: 1.25fr .75fr; align-items:end; gap:30px; }
+    .contact h2 { margin: 12px 0 0; font-size:clamp(50px, 7vw, 104px); }
+    .contact-copy { color:var(--paper-muted); font-size:15px; line-height:1.8; }
+    .contact-list { display:grid; gap: 12px; padding-bottom: 6px; }
+    .contact-list a { display:flex; justify-content:space-between; gap:15px; padding: 12px 0; border-bottom:1px solid var(--hair); color:var(--paper-muted); font-family:"JetBrains Mono", monospace; font-size:11px; letter-spacing:.04em; }
+    .contact-list a span:last-child { color:var(--pink); }
+    footer { display:flex; justify-content:space-between; padding:26px 0 32px; color:var(--paper-muted); font-family:"JetBrains Mono", monospace; font-size:10px; letter-spacing:.08em; text-transform:uppercase; }
+    footer em { color:var(--pink); font-style:normal; }
+    dialog { width:min(760px, calc(100vw - 32px)); border:1px solid var(--pink); color:var(--paper); background:var(--ink-2); padding:0; }
+    dialog::backdrop { background:rgba(6,5,7,.82); backdrop-filter: blur(5px); }
+    .modal-inner { padding:28px; }
+    .modal-top { display:flex; justify-content:space-between; gap:20px; padding-bottom:18px; border-bottom:1px solid var(--hair); }
+    .modal-top h3 { margin:0; font-size:38px; }
+    .modal-close { border:0; background:transparent; color:var(--pink); font-family:"JetBrains Mono", monospace; cursor:pointer; }
+    .modal-content { display:grid; grid-template-columns: 1fr 1fr; gap:26px; padding-top:22px; }
+    .modal-content h4 { margin:0 0 8px; color:var(--pink); font-family:"JetBrains Mono", monospace; font-size:10px; letter-spacing:.1em; text-transform:uppercase; }
+    .modal-content p, .modal-content li { color:var(--paper-muted); font-size:14px; line-height:1.8; }
+    .modal-content ul { margin:0; padding-left:20px; }
+    @media (max-width: 820px) {
+      :root { --stage: min(100% - 28px, 680px); }
+      .site-nav { padding:16px 0 14px; }
+      .nav-links { gap:11px; font-size:9px; }
+      .nav-status { display:none; }
+      .hero { min-height:auto; grid-template-columns:1fr; gap:35px; padding:74px 0 70px; }
+      .hero::after, .section-frame::after { inset: 11px 0; }
+      .hero-visual { min-height:350px; }
+      .hero-orbit { width:290px; height:290px; }
+      .portrait-card { width:190px; }
+      .hero-stamp { right:15%; bottom:0; width:82px; height:82px; font-size:20px; }
+      .section-frame { padding:80px 0 75px; }
+      .section-head { display:block; margin-bottom:35px; }
+      .section-index { display:block; margin-bottom:12px; }
+      .intro-grid, .experience-grid, .contact { grid-template-columns:1fr; gap:35px; }
+      .intro-copy { font-size:20px; }
+      .projects { grid-template-columns:1fr; }
+      .evidence-cards { grid-template-columns:1fr; }
+      .project-card { min-height:420px; }
+      .evidence-grid { gap:20px; }
+      .evidence .big { font-size:52px; }
+      .modal-content { grid-template-columns:1fr; }
+      footer { font-size:9px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="site-shell">
+    <nav class="site-nav" aria-label="主导航">
+      <a class="brand" href="#top">CYX / PRODUCT NOTES</a>
+      <div class="nav-links"><a href="#profile">PROFILE</a><a href="#evidence">EVIDENCE</a><a href="#work">WORK</a><a href="#experience">EXPERIENCE</a><a href="#contact">CONTACT</a></div>
+      <div class="nav-status"><i></i> OPEN TO OPPORTUNITIES</div>
+    </nav>
+
+    <section class="hero" id="top">
+      <div>
+        <div class="kicker">AI PRODUCT MANAGER · AGI / AGENT</div>
+        <h1>把复杂的<br /><em>AI</em> 变成<br />可用的体验</h1>
+        <p class="hero-lede"><strong>陈宇欣 / YUXIN CHEN</strong>，城乡规划背景的 AI 产品经理。擅长从真实场景出发，做用户研究、产品定义与跨团队落地，让模型能力抵达每一个具体的人。</p>
+        <div class="hero-actions"><a class="btn" href="#work">VIEW SELECTED WORK</a><a class="btn ghost" href="#contact">GET IN TOUCH ↗</a></div>
+      </div>
+      <div class="hero-visual" aria-label="陈宇欣头像与个人信息">
+        <div class="hero-orbit" aria-hidden="true"></div>
+        <div class="portrait-card"><img src="assets/avatar.jpg" alt="陈宇欣证件照" /><div class="portrait-caption"><span>福州 · 天津</span><span>03 / 05</span></div></div>
+        <div class="hero-stamp"><span>CURIOUS<br />BY<br />DESIGN</span></div>
+      </div>
+    </section>
+
+    <section class="section-frame" id="profile">
+      <div class="section-head"><div><div class="kicker">01 / PROFILE</div><h2>研究城市的人，<br /><em>也研究智能体</em></h2></div><div class="section-index">FIELD NOTE / 2026</div></div>
+      <div class="intro-grid">
+        <div class="intro-copy"><p>我相信好的产品不是把功能堆在一起，而是帮人更快地完成一件重要的事。</p><p>从城乡规划的<em>实地踏勘、空间分析、用户访谈</em>，到 AI 产品的需求拆解、原型与 PRD，我习惯先走进场景，再把洞察变成可验证的方案。</p><p>目前，我把注意力放在 <em>AI Agent、内容创作与智能服务</em>：探索如何设计可靠的工作流、清晰的反馈和让人愿意持续使用的产品节奏。</p></div>
+        <dl class="skill-list">
+          <div class="skill-row"><dt>EDUCATION</dt><dd>天津大学 · 城乡规划硕士在读<br />福州大学 · 城乡规划本科</dd></div>
+          <div class="skill-row"><dt>PRODUCT</dt><dd>需求分析 / 竞品研究 / PRD / 高保真原型 / 指标体系</dd></div>
+          <div class="skill-row"><dt>AI TOOLKIT</dt><dd>AIGC 产品逻辑 / Agent 工作流 / Cursor / Kiro / 数据整理</dd></div>
+          <div class="skill-row"><dt>RESEARCH</dt><dd>用户访谈 / 问卷 / SPSS / ArcGIS / 场景与行为分析</dd></div>
+          <div class="skill-row"><dt>LANGUAGE</dt><dd>CET-4 596 · CET-6 532</dd></div>
+        </dl>
+      </div>
+      <div class="quote-band">“先理解问题，再决定 AI 应该出现在哪里。” —— 我的产品工作原则</div>
+    </section>
+
+    <section class="section-frame" id="evidence">
+      <div class="section-head"><div><div class="kicker">02 / PROOF OF WORK</div><h2>每项技能，<br /><em>都有产出证据</em></h2></div><div class="section-index">ARTIFACTS / 03</div></div>
+      <div class="evidence-cards">
+        <article class="evidence-card"><div class="evidence-meta"><span class="evidence-number">01 / DOCUMENT</span><span>PRD</span></div><h3>FlowPilot<br /><em>产品需求文档</em></h3><p>从问题背景、JTBD、目标、功能需求到 AI 行为边界、指标和迭代计划，完整展示如何把一个 AI 想法写成可评审的 PRD。</p><div class="evidence-proof"><strong>Skill proof</strong><br />需求分析 · PRD · AI 产品定义 · 指标体系</div><div class="evidence-links"><a href="evidence/flowpilot-prd.html">VIEW CASE ↗</a><a href="evidence/flowpilot-prd.md" download>DOWNLOAD MD</a></div></article>
+        <article class="evidence-card"><div class="evidence-meta"><span class="evidence-number">02 / INTERACTION</span><span>PROTOTYPE</span></div><h3>FlowPilot<br /><em>可运行原型</em></h3><p>把 PRD 中的工作流、人工确认、编辑、活动日志和导出能力落成可操作 Demo，点击即可验证关键路径。</p><div class="evidence-proof"><strong>Skill proof</strong><br />原型设计 · 状态设计 · 人机协作 · 交互验证</div><div class="evidence-links"><a href="projects/flowpilot.html">RUN DEMO ↗</a></div></article>
+        <article class="evidence-card"><div class="evidence-meta"><span class="evidence-number">03 / RESEARCH</span><span>FIELD NOTE</span></div><h3>城市生活<br /><em>用户研究证据</em></h3><p>以城市空间研究、社区养老与校园服务项目为基础，展示从实地观察、问卷访谈到洞察与产品建议的完整链路。</p><div class="evidence-proof"><strong>Skill proof</strong><br />用户研究 · 场景分析 · 数据整理 · 洞察表达</div><div class="evidence-links"><a href="#experience">SEE TIMELINE ↗</a><a href="projects/neighborhood.html">RUN CIVIC DEMO ↗</a></div></article>
+      </div>
+      <div class="concept-note">说明：PRD 与交互原型是为作品集生成的自拟案例；真实经历与自拟案例已在页面中分开标注。</div>
+    </section>
+
+    <section class="section-frame" id="work">
+      <div class="section-head"><div><div class="kicker">03 / SELECTED WORK</div><h2>三个关于<em>智能协作</em>的练习</h2></div><div class="section-index">CONCEPTS / 03</div></div>
+      <div class="projects">
+        <a class="project-card" href="projects/flowpilot.html"><div class="project-top"><span class="project-number">01 / DEMO</span><span>AGENT · B2B</span></div><div class="project-visual visual-orbit"><span class="node"></span><span class="node"></span><span class="node"></span></div><div class="project-body"><h3>FlowPilot<br /><em>工作流智能体</em></h3><p>输入一句模糊需求，现场生成可执行的研究、拆解、写作与评审工作流。</p><div class="project-tags"><span class="tag featured">RUN DEMO ↗</span><span class="tag">Agent Workflow</span><span class="tag">PRD</span></div></div></a>
+        <a class="project-card" href="projects/story-studio.html"><div class="project-top"><span class="project-number">02 / DEMO</span><span>AI · CREATOR</span></div><div class="project-visual visual-flow"><span>IDEA</span><i></i><span>SHOT</span><i></i><span>POST</span></div><div class="project-body"><h3>Story<br /><em>短内容共创器</em></h3><p>输入一个灵感，生成适合发布的开场、分镜、口播与互动 CTA。</p><div class="project-tags"><span class="tag featured">RUN DEMO ↗</span><span class="tag">Generative UX</span><span class="tag">内容创作</span></div></div></a>
+        <a class="project-card" href="projects/neighborhood.html"><div class="project-top"><span class="project-number">03 / DEMO</span><span>AI · CIVIC</span></div><div class="project-visual visual-map"></div><div class="project-body"><h3>邻里<br /><em>城市问答站</em></h3><p>输入一个社区问题，获得带有步行、无障碍与居民经验的可解释答案。</p><div class="project-tags"><span class="tag featured">RUN DEMO ↗</span><span class="tag">AI Search</span><span class="tag">城市生活</span></div></div></a>
+      </div>
+      <div class="concept-note">注：以上项目为基于个人能力方向生成的自拟 Concept Case，点击卡片可进入可运行的本地 Demo；不代表已上线商业项目。</div>
+    </section>
+
+    <section class="section-frame" id="experience">
+      <div class="section-head"><div><div class="kicker">04 / EXPERIENCE</div><h2>从<em>场景</em>出发，<br />把事情做完</h2></div><div class="section-index">TIMELINE / 2025—2026</div></div>
+      <div class="experience-grid">
+        <div class="experience-lead">我的实习和项目，都围绕一个问题展开：<em>人为什么愿意使用它？</em><br /><br /><span style="color:var(--paper-muted);font-family:Inter;font-size:14px;line-height:1.8;display:block;">在 AI 产品实习中，我参与从需求、原型、评审到上线的完整链路；在校园和城市项目中，我把线下观察与数据分析带回产品决策。</span></div>
+        <div class="timeline">
+          <div class="timeline-item"><div class="timeline-date">2026.03 — 05</div><div><h3>AI 科技有限公司福州分公司 · 产品经理实习生</h3><p>参与 AI 陪伴、AI 影像与营销工具等产品方向，梳理创作全流程；独立完成需求拆解、高保真原型与标准化 PRD，组织需求评审并协同研发、测试、设计推进落地。</p></div></div>
+          <div class="timeline-item"><div class="timeline-date">2025.09 — 12</div><div><h3>社区养老服务平台 · 产品优化 / 项目负责人</h3><p>完成行业竞品深度调研与社区走访，识别老人用户痛点，设计智能化服务分级方案，统筹跨部门协作并按期交付。</p></div></div>
+          <div class="timeline-item"><div class="timeline-date">2025.03 — 06</div><div><h3>校园服务产品 · 产品负责人</h3><p>走访食堂与校园点位，完成 300+ 份问卷与用户访谈；独立设计 6 大功能模块，结合 Excel 行为分析输出产品优化方案。</p></div></div>
+          <div class="timeline-item"><div class="timeline-date">2024 — 26</div><div><h3>福州城市建设设计院 · 建筑创作中心 / 校园组织</h3><p>参与福州城市片区 TOD 改造与历史街区保护项目；协助学校组织大型校园活动和社区志愿服务，建立意见收集与反馈机制。</p></div></div>
+          <div class="timeline-item"><div class="timeline-date">2023 — 25</div><div><h3>城市空间研究 · 第一作者 / 独立研究</h3><p>围绕福州仓前九里街道游客空间偏好，使用问卷、SPSS 与 ArcGIS 分析空间尺度、绿视率、街道开放度与建筑色彩等要素，形成论文与保护更新建议。</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-frame">
+      <div class="section-head"><div><div class="kicker">05 / SIGNALS</div><h2>可被验证的<em>积累</em></h2></div><div class="section-index">EDUCATION · RESEARCH · AWARDS</div></div>
+      <div class="evidence-grid"><div class="evidence"><span class="big">2 / 51</span><span class="label">UNDERGRADUATE RANK</span><p>GPA 3.54 / 4.0，专业排名前 4%。</p></div><div class="evidence"><span class="big">6×</span><span class="label">DESIGN AWARDS</span><p>国家级与省级竞赛经历，曾任队长或核心成员。</p></div><div class="evidence"><span class="big">300+</span><span class="label">USER RESPONSES</span><p>问卷、访谈与实地调研，沉淀可行动的用户洞察。</p></div></div>
+    </section>
+
+    <section class="section-frame" id="contact"><div class="contact"><div><div class="kicker">06 / CONTACT</div><h2>一起把<em>下一步</em><br />做出来</h2><p class="contact-copy">如果你正在寻找一位能把研究、产品与 AI 串起来的伙伴，欢迎和我聊聊正在发生的问题。</p></div><div class="contact-list"><a href="mailto:cyx18759866765@163.com"><span>EMAIL</span><span>cyx18759866765@163.com ↗</span></a><a href="tel:18759866765"><span>PHONE</span><span>18759866765 ↗</span></a><a href="#top"><span>BACK TO TOP</span><span>↑</span></a></div></div></section>
+    <footer><span>© 2026 CHEN YUXIN / PRODUCT NOTES</span><span><em>06</em> / 06</span></footer>
+  </main>
+
+</body>
+</html>
